@@ -17,6 +17,8 @@ export type RowSceneOpts = {
   yo?: boolean;
   /** Newest loop (nearest head) still has legs down to the target stitch. */
   legs?: boolean;
+  /** Loops 0, 1, … each with legs down to these stitches (decreases). */
+  legsAt?: { row: number; slot: number }[];
   arrow?: 'insert' | 'yo' | 'pullUp' | 'pull' | 'none';
   /** Number of loops to pull through (focus + arrow). */
   through?: number;
@@ -34,6 +36,8 @@ export type RowSceneOpts = {
   angle?: number;
   highlightColor?: string;
   extra?: React.ReactNode;
+  /** Draw only the fabric (no hook or yarn). */
+  noHook?: boolean;
   /** Optional chain tail hanging from the slip knot end of the foundation chain. */
   tail?: boolean;
 };
@@ -65,6 +69,10 @@ export function rowScene(o: RowSceneOpts) {
   let tip: Pt;
   if (o.inserted) tip = [t[0] - 20, t[1] + 6];
   else if (o.legs) tip = tipFor(0, [t[0] + 8, t[1] - (o.lift ?? 96)]);
+  else if (o.legsAt?.length) {
+    const l0 = fab.top(o.legsAt[0].row, o.legsAt[0].slot);
+    tip = tipFor(0, [l0[0] + 8, l0[1] - (o.lift ?? 96)]);
+  }
   else if (anchorPt) tip = tipFor(o.loops - 1, [anchorPt[0] + 4, anchorPt[1] - lift]);
   else tip = [t[0] + 4, t[1] - lift];
   const h = buildHook({
@@ -73,7 +81,12 @@ export function rowScene(o: RowSceneOpts) {
     loops: o.loops,
     yarnOver: o.yo,
     yarnFrom: [tip[0] - 10, -12],
-    legsTo: o.legs ? { loop: 0, to: [t[0], t[1] + 8], spread: 8 } : undefined,
+    legsTo: o.legs
+      ? { loop: 0, to: [t[0], t[1] + 8], spread: 8 }
+      : o.legsAt?.map((l, i) => {
+          const p = fab.top(l.row, l.slot);
+          return { loop: i, to: [p[0], p[1] + 8] as Pt, spread: 7 };
+        }),
   });
   const lastLoop = o.loops - 1;
   let anchor: React.ReactNode = null;
@@ -93,11 +106,15 @@ export function rowScene(o: RowSceneOpts) {
     <G>
       <Spotlight at={[200, 220]} radius={165} />
       {fab.back}
-      {anchor}
-      {working}
-      {h.back}
-      {h.body}
-      {h.front}
+      {o.noHook ? null : (
+        <G>
+          {anchor}
+          {working}
+          {h.back}
+          {h.body}
+          {h.front}
+        </G>
+      )}
       {fab.front}
       {o.extra}
       {o.focus === 'stitch' ? <FocusRing at={[t[0], t[1] + 2]} radius={30} /> : null}

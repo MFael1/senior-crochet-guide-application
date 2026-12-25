@@ -41,7 +41,7 @@ export type HookOpts = {
   /** Where the yarn goes after the throat (card coordinates). Defaults to curling back behind the hook. */
   yarnTo?: Pt[];
   /** Index of the loop (nearest head = 0) that has legs running down to a point. */
-  legsTo?: { loop: number; to: Pt; spread?: number };
+  legsTo?: { loop: number; to: Pt; spread?: number } | { loop: number; to: Pt; spread?: number }[];
   /** Index of loop to draw with a hanging tail (e.g. slip knot tail). */
   color?: string;
   /** Hide the handle beyond the thumb rest. */
@@ -76,21 +76,27 @@ export function buildHook(o: HookOpts) {
   }
 
   // legs from a loop down to a point in the fabric (drawn in card coordinates)
-  let legs: React.ReactNode = null;
-  if (o.legsTo && o.legsTo.loop < loops) {
-    const cx = loopX(size, o.legsTo.loop);
-    const spread = o.legsTo.spread ?? 10;
-    const a = f.g(cx - rx * 0.6, ry * 0.85);
-    const b = f.g(cx + rx * 0.6, ry * 0.85);
-    const to = o.legsTo.to;
-    const mid: Pt = [(a[0] + to[0]) / 2, (a[1] + to[1]) / 2];
-    legs = (
-      <G>
-        <StrandPts points={[a, [mid[0] - spread, mid[1]], [to[0] - spread * 0.6, to[1]]]} width={9} />
-        <StrandPts points={[b, [mid[0] + spread, mid[1]], [to[0] + spread * 0.6, to[1]]]} width={9} />
-      </G>
-    );
-  }
+  const legSpecs = o.legsTo ? (Array.isArray(o.legsTo) ? o.legsTo : [o.legsTo]) : [];
+  const legs = (
+    <G>
+      {legSpecs
+        .filter((l) => l.loop < loops)
+        .map((l, i) => {
+          const cx = loopX(size, l.loop);
+          const spread = l.spread ?? 10;
+          const a = f.g(cx - rx * 0.6, ry * 0.85);
+          const b = f.g(cx + rx * 0.6, ry * 0.85);
+          const to = l.to;
+          const mid: Pt = [(a[0] + to[0]) / 2, (a[1] + to[1]) / 2];
+          return (
+            <G key={i}>
+              <StrandPts points={[a, [mid[0] - spread, mid[1]], [to[0] - spread * 0.6, to[1]]]} width={9} />
+              <StrandPts points={[b, [mid[0] + spread, mid[1]], [to[0] + spread * 0.6, to[1]]]} width={9} />
+            </G>
+          );
+        })}
+    </G>
+  );
 
   // yarn over: working yarn comes from behind, passes over the top of the hook to the front and is caught in the throat
   let yoBack: React.ReactNode = null;

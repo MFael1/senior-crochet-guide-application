@@ -61,11 +61,45 @@ export function chainFrom(from: Pt, deg: number, n: number, color: string = P.cr
 }
 
 /** Post (the body) of one stitch, from its base up to its top link. */
-export function StitchPost({ kind, base, color = P.cream, width = 10 }: { kind: StitchKind; base: Pt; color?: string; width?: number }) {
+export function StitchPost({
+  kind,
+  base,
+  color = P.cream,
+  width = 10,
+  topDx = 0,
+  base2,
+}: {
+  kind: StitchKind;
+  base: Pt;
+  color?: string;
+  width?: number;
+  /** Horizontal offset of the top from the base: leaning stitches (increases). */
+  topDx?: number;
+  /** Second base point: two legs joined at one top (sc2tog). */
+  base2?: Pt;
+}) {
   const h = STITCH_HEIGHT[kind];
   const [x, y] = base;
   const top = y - h;
   if (kind === 'ch' || kind === 'slst') return null;
+  if (base2) {
+    const tx = (x + base2[0]) / 2 + topDx;
+    return (
+      <G>
+        <Strand d={`M ${x - 6} ${y} Q ${x + 4} ${y - h * 0.5} ${tx - 4} ${top + 6}`} color={color} width={width} />
+        <Strand d={`M ${base2[0] + 6} ${y} Q ${base2[0] - 4} ${y - h * 0.5} ${tx + 4} ${top + 6}`} color={color} width={width} />
+      </G>
+    );
+  }
+  if (topDx) {
+    const tx = x + topDx;
+    return (
+      <G>
+        <Strand d={`M ${x - 12} ${y} Q ${x - 2 + topDx * 0.4} ${y - h * 0.5} ${tx + 9} ${top + 6}`} color={color} width={width} />
+        <Strand d={`M ${x + 12} ${y} Q ${x + 2 + topDx * 0.6} ${y - h * 0.5} ${tx - 9} ${top + 6}`} color={color} width={width} />
+      </G>
+    );
+  }
   if (kind === 'sc') {
     return (
       <G>
@@ -101,6 +135,8 @@ export type RowSpec = {
   color?: string;
   /** Slots drawn in a highlight color. */
   highlight?: number[];
+  /** Explicit stitches instead of from..to: top slot, base slot (may differ for increases), optional second base (decrease). */
+  stitches?: { top: number; base: number; base2?: number; hl?: boolean }[];
 };
 
 export type FabricSpec = {
@@ -132,10 +168,23 @@ export function buildFabric(spec: FabricSpec) {
     const topY = isChain ? baseY : baseY - h - 6;
     const posts: React.ReactNode[] = [];
     const links: { at: Pt; color: string; pierced: boolean }[] = [];
-    for (let s = row.from; s <= row.to; s++) {
+    const list = row.stitches ?? Array.from({ length: Math.max(0, row.to - row.from + 1) }, (_, i) => ({ top: row.from + i, base: row.from + i, base2: undefined as number | undefined, hl: row.highlight?.includes(row.from + i) }));
+    for (const st of list) {
+      const s = st.top;
       const x = spec.x0 + s * gap;
-      const color = row.highlight?.includes(s) ? spec.highlightColor ?? P.yellow : row.color ?? P.cream;
-      if (!isChain) posts.push(<StitchPost key={`p${ri}-${s}`} kind={row.kind} base={[x, baseY - 4]} color={color} />);
+      const bx = spec.x0 + st.base * gap;
+      const color = st.hl ? spec.highlightColor ?? P.yellow : row.color ?? P.cream;
+      if (!isChain)
+        posts.push(
+          <StitchPost
+            key={`p${ri}-${s}`}
+            kind={row.kind}
+            base={[bx, baseY - 4]}
+            base2={st.base2 !== undefined ? [spec.x0 + st.base2 * gap, baseY - 4] : undefined}
+            topDx={st.base2 !== undefined ? x - (bx + spec.x0 + st.base2 * gap) / 2 : x - bx}
+            color={color}
+          />,
+        );
       const pierced = !!spec.pierce && spec.pierce.row === ri && spec.pierce.slot === s;
       links.push({ at: [x, topY], color, pierced });
     }
@@ -145,7 +194,8 @@ export function buildFabric(spec: FabricSpec) {
     const pierced = links.filter((l) => l.pierced);
     if (pierced.length) front.push(<ChainLinks key={`pl${ri}`} links={pierced.map((l) => ({ at: l.at, color: l.color }))} />);
     if (spec.turning && spec.turning.row === ri) {
-      const slot = spec.turning.side === 'right' ? row.to + 1 : row.from - 1;
+      const tops = row.stitches ? row.stitches.map((x) => x.top) : [row.from, row.to];
+      const slot = spec.turning.side === 'right' ? Math.max(...tops) + 1 : Math.min(...tops) - 1;
       const x = spec.x0 + slot * gap - (spec.turning.side === 'right' ? 6 : -6);
       const tl: { at: Pt; color: string }[] = [];
       for (let i = 0; i < spec.turning.count; i++) tl.push({ at: [x, topY - 8 - i * 32], color: row.color ?? P.cream });

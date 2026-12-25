@@ -6,7 +6,7 @@ import { decodeLine } from '../src/lib/decode';
 const words = (s: string) => s.trim().split(/\s+/).length;
 
 // Drawings are added one phase at a time; this list grows with each upload until it covers every lesson.
-const DRAWN = new Set(['chain', 'sc']);
+const DRAWN = new Set(['chain', 'slst', 'sc', 'hdc', 'dc', 'inc', 'dec', 'ring', 'fasten']);
 const drawnOnly = (id: string) => DRAWN.has(id);
 
 describe('lesson content', () => {
