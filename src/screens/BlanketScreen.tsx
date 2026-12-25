@@ -21,7 +21,8 @@ export default function BlanketScreen() {
   const contentW = Math.min(width, 720) - SPACE.m * 2;
   const cols = contentW > 560 ? 6 : contentW > 380 ? 5 : 4;
   const gap = 6;
-  const patch = Math.floor((contentW - SPACE.m * 2 - gap * (cols - 1)) / cols);
+  // inner width = content minus blanket padding and its 4px border; each patch also has a 3px selection border
+  const patch = Math.floor((contentW - SPACE.m * 2 - 8 - gap * (cols - 1)) / cols) - 6;
   const pickedLesson = LESSONS.find((l) => l.id === picked);
 
   return (
@@ -50,7 +51,7 @@ export default function BlanketScreen() {
                   onPress={() => setPicked(l.id)}
                   accessibilityRole="button"
                   accessibilityLabel={`Patch ${l.number}, ${tt(l.title, l.keepTerms)}, ${earned ? 'sewn' : 'not yet earned'}`}
-                  style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1, borderRadius: 12, borderWidth: picked === l.id ? 3 : 0, borderColor: C.coral }]}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1, borderRadius: 12, borderWidth: 3, borderColor: picked === l.id ? C.coral : 'transparent' }]}
                 >
                   <Patch number={l.number} phase={l.phase} size={patch} earned={earned} />
                 </Pressable>
