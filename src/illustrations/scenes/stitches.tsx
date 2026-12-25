@@ -1,5 +1,4 @@
 import React from 'react';
-import { G } from 'react-native-svg';
 import { RowSpec, StitchKind } from '../fabric';
 import { P } from '../palette';
 import { Arrow } from '../primitives';

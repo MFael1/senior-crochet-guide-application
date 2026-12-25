@@ -68,7 +68,7 @@ export default function SettingsScreen() {
   const confirmReset = () => {
     const doIt = () => reset();
     if (Platform.OS === 'web') {
-      // eslint-disable-next-line no-alert
+       
       if (typeof window !== 'undefined' && window.confirm('Start over? All patches will be removed.')) doIt();
       return;
     }
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
             onChange={set('textScale')}
           />
           <T size="small" color={C.textSoft}>
-            Your phone's own text size is used too.
+            Your phone’s own text size is used too.
           </T>
         </Panel>
         <Panel style={{ gap: SPACE.s }}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { G } from 'react-native-svg';
-import { ChainLinks, RowSpec, StitchPost, buildFabric, linkHalves } from '../fabric';
+import { RowSpec, StitchPost, buildFabric, linkHalves } from '../fabric';
 import { Pt, ellipseArc } from '../geometry';
 import { buildHook, loopX } from '../hook';
 import { Needle, Scissors, needleEye } from '../objects';

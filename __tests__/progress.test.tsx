@@ -61,7 +61,7 @@ describe('store saves to the device', () => {
     await waitFor(async () => expect(await AsyncStorage.getItem(KEYS.progress)).toContain('chain'));
     await first.unmount();
 
-    const second = await render(
+    await render(
       <StoreProvider>
         <Probe onReady={(s) => (store = s)} />
       </StoreProvider>,

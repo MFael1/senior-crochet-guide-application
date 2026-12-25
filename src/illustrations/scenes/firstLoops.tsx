@@ -4,7 +4,7 @@ import { Pt } from '../geometry';
 import { buildHook } from '../hook';
 import { ChainLinks, chainAlong, chainFrom } from '../fabric';
 import { P } from '../palette';
-import { Arrow, FocusOval, FocusRing, Spotlight, StrandPts, YarnBall } from '../primitives';
+import { Arrow, FocusRing, Spotlight, StrandPts, YarnBall } from '../primitives';
 
 /* ---------------------------------------------------------------
  * Lesson 5: slip knot and chain

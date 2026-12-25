@@ -79,6 +79,10 @@ npm test
 npm run typecheck
 ```
 
+```bash
+npm run lint
+```
+
 To render every illustration to SVG with a contact sheet:
 
 ```bash

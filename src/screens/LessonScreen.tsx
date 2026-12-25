@@ -12,7 +12,7 @@ import { Section } from '../lib/state';
 import { useStore } from '../lib/store';
 import { useTermText } from '../lib/useTerms';
 import { P } from '../illustrations/palette';
-import { C, RADIUS, SPACE } from '../theme';
+import { C, SPACE } from '../theme';
 import { Art } from '../components/Art';
 import { CloseIcon, GridIcon, SpeakerIcon } from '../components/icons';
 import { Patch } from '../components/Patch';
@@ -60,9 +60,13 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
   const [step, setStep] = useState(Math.min(saved?.step ?? 0, lesson.steps.length - 1));
   const [showAll, setShowAll] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  // which caption is being read, as "section:step"; moving on makes it stale, so the button resets by itself
+  const [speakingAt, setSpeakingAt] = useState<string | null>(null);
+  const here = `${section}:${step}`;
+  const speaking = speakingAt === here;
+  const setSpeaking = (on: boolean) => setSpeakingAt(on ? here : null);
   const reduced = useReducedMotion();
-  const fade = useRef(new Animated.Value(1)).current;
+  const [fade] = useState(() => new Animated.Value(1));
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   // remember where the learner is, so the lesson reopens at the same step
@@ -82,7 +86,6 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
 
   useEffect(() => {
     Speech.stop().catch?.(() => {});
-    setSpeaking(false);
   }, [step, section]);
   useEffect(() => () => void Speech.stop(), []);
 
@@ -98,10 +101,15 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
       Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }).start();
     }
   };
+  // the swipe handler is created once per section, so it reads the current step from a ref
   const stepRef = useRef(step);
-  stepRef.current = step;
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
   const nextStep = () => (stepRef.current < lesson.steps.length - 1 ? animateTo(stepRef.current + 1) : nextSection());
   const prevStep = () => (stepRef.current > 0 ? animateTo(stepRef.current - 1) : go('intro'));
+  // The ref is only read inside gesture callbacks, never while rendering.
+  /* eslint-disable react-hooks/refs */
   const swipe = useMemo(
     () =>
       PanResponder.create({
@@ -114,6 +122,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lesson.id, section],
   );
+  /* eslint-enable react-hooks/refs */
 
   const contentW = Math.min(width, 720) - SPACE.m * 2;
   // big square cards; on tablets they grow, but never push the buttons off screen
@@ -328,7 +337,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
 
 function Reward({ lesson, reduced }: { lesson: Lesson; reduced: boolean }) {
   const tt = useTermText();
-  const scale = useRef(new Animated.Value(reduced ? 1 : 0.6)).current;
+  const [scale] = useState(() => new Animated.Value(reduced ? 1 : 0.6));
   useEffect(() => {
     if (!reduced) Animated.spring(scale, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
   }, [reduced, scale]);

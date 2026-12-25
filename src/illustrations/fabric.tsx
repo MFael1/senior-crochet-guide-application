@@ -1,6 +1,6 @@
 import React from 'react';
 import { G } from 'react-native-svg';
-import { Pt, pt, r, smooth } from './geometry';
+import { Pt, pt, smooth } from './geometry';
 import { P } from './palette';
 import { Strand } from './primitives';
 

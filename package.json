@@ -31,6 +31,8 @@
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
     "typescript": "~6.0.3"
@@ -43,7 +45,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "art": "node scripts/render.mjs",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "lint": "eslint ."
   },
   "private": true,
   "jest": {
