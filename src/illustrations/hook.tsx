@@ -46,6 +46,10 @@ export type HookOpts = {
   color?: string;
   /** Hide the handle beyond the thumb rest. */
   short?: boolean;
+  /** Length of the handle beyond the thumb rest. */
+  handleLength?: number;
+  /** Color of the thumb rest. */
+  restColor?: string;
 };
 
 export const LOOP_GAP = 40;
@@ -121,10 +125,10 @@ export function buildHook(o: HookOpts) {
   const body = (
     <G transform={f.transform}>
       {!o.short ? (
-        <Rect x={thumbX + 70} y={-size * 0.85} width={260} height={size * 1.7} rx={size * 0.85} fill={P.steelDark} stroke={P.navy} strokeWidth={OUTLINE} />
+        <Rect x={thumbX + 70} y={-size * 0.85} width={o.handleLength ?? 260} height={size * 1.7} rx={size * 0.85} fill={P.steelDark} stroke={P.navy} strokeWidth={OUTLINE} />
       ) : null}
       <Path d={hookOutline(size, thumbX + 20)} fill={o.color ?? P.steel} stroke={P.navy} strokeWidth={OUTLINE} strokeLinejoin="round" />
-      <Rect x={thumbX} y={-size * 1.45} width={80} height={size * 2.9} rx={size * 0.9} fill={P.steelDark} stroke={P.navy} strokeWidth={OUTLINE} />
+      <Rect x={thumbX} y={-size * 1.45} width={80} height={size * 2.9} rx={size * 0.9} fill={o.restColor ?? P.steelDark} stroke={P.navy} strokeWidth={OUTLINE} />
       <Path d={`M ${size * 4.6} ${-size * 0.45} L ${thumbX - 10} ${-size * 0.45}`} stroke={P.white} strokeWidth={Math.max(2, size * 0.28)} strokeLinecap="round" opacity={0.75} />
     </G>
   );

@@ -5,11 +5,23 @@ import { decodeLine } from '../src/lib/decode';
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-// Drawings are added one phase at a time; this list grows with each upload until it covers every lesson.
-const DRAWN = new Set(['chain', 'slst', 'sc', 'hdc', 'dc', 'inc', 'dec', 'ring', 'fasten']);
-const drawnOnly = (id: string) => DRAWN.has(id);
 
 describe('lesson content', () => {
+  test('every art id used anywhere has a drawing', () => {
+    const used = new Set<string>();
+    for (const l of LESSONS) {
+      used.add(l.intro.art);
+      l.steps.forEach((s) => used.add(s.art));
+      const g = l.game;
+      if (g.type === 'order') g.rounds.forEach((r) => r.arts.forEach((a) => used.add(a)));
+      if (g.type === 'quiz') g.rounds.forEach((r) => { if (r.art) used.add(r.art); r.options.forEach((o) => o.art && used.add(o.art)); });
+      if (g.type === 'match') g.pairs.forEach((p) => { if (p.leftArt) used.add(p.leftArt); if (p.rightArt) used.add(p.rightArt); });
+    }
+    GUIDE.forEach((e) => used.add(e.art));
+    Object.values(DECODE).forEach((d) => d.art && used.add(d.art));
+    expect([...used].filter((a) => !ILLUSTRATIONS[a])).toEqual([]);
+  });
+
   test('22 lessons in 5 phases, numbered in order', () => {
     expect(LESSONS).toHaveLength(22);
     expect(PHASES).toHaveLength(5);
@@ -21,7 +33,7 @@ describe('lesson content', () => {
     expect(LESSONS.filter((l) => l.phase === 5).map((l) => l.number)).toEqual([18, 19, 20, 21, 22]);
   });
 
-  test.each(LESSONS.filter((l) => drawnOnly(l.id)).map((l) => [l.number, l.title, l] as const))('lesson %i (%s) is complete', (_n, _t, l) => {
+  test.each(LESSONS.map((l) => [l.number, l.title, l] as const))('lesson %i (%s) is complete', (_n, _t, l) => {
     expect(l.steps.length).toBeGreaterThanOrEqual(4);
     expect(ILLUSTRATIONS[l.intro.art]).toBeDefined();
     for (const s of l.steps) {
@@ -60,7 +72,7 @@ describe('lesson content', () => {
     LESSONS.forEach((l) => l.steps.forEach((s) => expect([l.id, s.caption, words(s.caption) <= 12]).toEqual([l.id, s.caption, true])));
   });
 
-  test.skip('stitch guide entries have pictures', () => {
+  test('stitch guide entries have pictures', () => {
     GUIDE.forEach((g) => expect(ILLUSTRATIONS[g.art]).toBeDefined());
     Object.values(DECODE).forEach((d) => d.art && expect(ILLUSTRATIONS[d.art]).toBeDefined());
   });

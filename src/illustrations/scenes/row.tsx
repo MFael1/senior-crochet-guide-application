@@ -38,6 +38,8 @@ export type RowSceneOpts = {
   extra?: React.ReactNode;
   /** Draw only the fabric (no hook or yarn). */
   noHook?: boolean;
+  /** Leave out the soft spotlight behind the scene. */
+  noSpot?: boolean;
   /** Optional chain tail hanging from the slip knot end of the foundation chain. */
   tail?: boolean;
 };
@@ -104,7 +106,7 @@ export function rowScene(o: RowSceneOpts) {
   const through = o.through ?? o.loops;
   return (
     <G>
-      <Spotlight at={[200, 220]} radius={165} />
+      {o.noSpot ? null : <Spotlight at={[200, 220]} radius={165} />}
       {fab.back}
       {o.noHook ? null : (
         <G>

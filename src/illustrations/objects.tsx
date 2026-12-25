@@ -50,13 +50,16 @@ export function needleEye(at: Pt, angle = 0, length = 230): Pt {
   return new Frame(at[0], at[1], angle).g(length - 27, 0);
 }
 
-/** A locking stitch marker shaped like a small safety pin. */
+/** A locking stitch marker: a narrow wire loop with a coil at the bottom and a clasp at the top, like a small safety pin. */
 export function StitchMarker({ at, angle = 0, color = P.yellowDeep, scale = 1 }: { at: Pt; angle?: number; color?: string; scale?: number }) {
+  const wire = 'M -4 -40 L -22 28 Q -24 44 -7 46 M 7 46 Q 24 44 22 28 L 6 -34';
   return (
     <G transform={`translate(${r(at[0])} ${r(at[1])}) rotate(${angle}) scale(${scale})`}>
-      <Path d="M 0 -46 Q 26 -46 26 -18 L 26 30 Q 26 46 10 46 L -10 46 Q -26 46 -26 30 L -26 -18 Q -26 -46 0 -46 Z" fill="none" stroke={P.navy} strokeWidth={18} strokeLinejoin="round" />
-      <Path d="M 0 -46 Q 26 -46 26 -18 L 26 30 Q 26 46 10 46 L -10 46 Q -26 46 -26 30 L -26 -18 Q -26 -46 0 -46 Z" fill="none" stroke={color} strokeWidth={9} strokeLinejoin="round" />
-      <Rect x={-12} y={-56} width={24} height={20} rx={6} fill={color} stroke={P.navy} strokeWidth={4} />
+      <Path d={wire} fill="none" stroke={P.navy} strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={wire} fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={0} cy={46} r={9} fill="none" stroke={P.navy} strokeWidth={14} />
+      <Circle cx={0} cy={46} r={9} fill="none" stroke={color} strokeWidth={6} />
+      <Path d="M -14 -54 Q 0 -62 14 -54 L 12 -30 Q 0 -24 -12 -30 Z" fill={color} stroke={P.navy} strokeWidth={5} strokeLinejoin="round" />
     </G>
   );
 }

@@ -121,7 +121,7 @@ export const Ring5 = () => {
 };
 
 /** n single crochet standing around a ring, tops pointing outwards. */
-function RingOfStitches({ center, radius, n, color = P.yellow, start = -90 }: { center: Pt; radius: number; n: number; color?: string; start?: number }) {
+export function RingOfStitches({ center, radius, n, color = P.yellow, start = -90 }: { center: Pt; radius: number; n: number; color?: string; start?: number }) {
   const items = Array.from({ length: n }, (_, i) => start + (i * 360) / n);
   return (
     <G>
