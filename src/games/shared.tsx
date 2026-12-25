@@ -1,17 +1,15 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LESSONS } from '../data/lessons';
+import { captionIn } from '../i18n/content';
+import { useLang } from '../i18n';
+import type { Lang } from '../lib/state';
 import { P } from '../illustrations/palette';
 import { C, RADIUS, SPACE } from '../theme';
 import { T } from '../components/ui';
 
 /** Caption for an illustration id, for screen readers and labels. */
-export function captionFor(art: string): string {
-  for (const l of LESSONS) {
-    const s = l.steps.find((x) => x.art === art);
-    if (s) return s.caption;
-  }
-  return '';
+export function captionFor(art: string, lang: Lang = 'en'): string {
+  return captionIn(art, lang);
 }
 
 /** Deterministic shuffle so a game looks the same each time it renders, but never starts solved. */
@@ -33,8 +31,9 @@ export function shuffle<T>(items: T[], seed: string): T[] {
 }
 
 export function Hint({ text }: { text: string }) {
+  const { s } = useLang();
   return (
-    <View style={[styles.box, { backgroundColor: C.hintBg, borderColor: P.yellowDeep }]} accessibilityLiveRegion="polite" accessible accessibilityLabel={`Hint: ${text}`}>
+    <View style={[styles.box, { backgroundColor: C.hintBg, borderColor: P.yellowDeep }]} accessibilityLiveRegion="polite" accessible accessibilityLabel={s.hint(text)}>
       <T weight="700">{text}</T>
     </View>
   );
@@ -50,7 +49,6 @@ export function Praise({ text }: { text: string }) {
   );
 }
 
-export const PRAISE = ['Well done!', 'Yes, that is right!', 'Lovely work!', 'Exactly right!'];
 
 const styles = StyleSheet.create({
   box: { borderRadius: RADIUS.m, borderWidth: 2, padding: SPACE.m },

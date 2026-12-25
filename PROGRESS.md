@@ -29,11 +29,18 @@
 - README rewritten with screenshots, install steps and the lesson list.
 - Permissions the app does not need (storage, overlay, microphone) are blocked.
 
+## Arabic ✅
+- Every screen, lesson, game, hint and Stitch Guide entry is in Arabic; Settings has a Language switch (follows the phone at first).
+- Right-to-left layout in Arabic, checked in screenshots at small and large phone sizes, with large text, UK terms and left-handed mode.
+- Tests finish all 22 lessons in Arabic and check that the Arabic matches the English piece for piece.
+
 ## Checks (all passing)
 - `npm run typecheck` (tsc)
 - `npm run lint` (Expo ESLint config)
-- `npm test`: 76 tests, including a walk-through of every lesson, saved progress, US/UK terms and project stitch counts.
+- `npm test`: 128 tests, including a walk-through of every lesson in English and in Arabic, saved progress, US/UK terms and project stitch counts.
 
 ## Not checked
 - The APK has not been installed on a physical phone from this environment (no Android device or emulator available). Its contents and signature were inspected.
 - iOS: configuration is ready, but building needs an Apple Developer account.
+- Arabic on a real phone: layout was checked in a browser. Text alignment and the Arabic voice on Android and iPhone have not been seen on a device.
+- The Arabic has not been reviewed by a native speaker.

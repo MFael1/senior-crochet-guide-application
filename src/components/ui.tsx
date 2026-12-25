@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, PressableProps, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 import { useStore } from '../lib/store';
+import { hasArabic, useLang } from '../i18n';
 import { C, RADIUS, SPACE, TOUCH, TYPE } from '../theme';
 
 /** Font size multiplied by the app's text-size setting. The phone's own font scale is applied by React Native on top. */
@@ -11,15 +12,34 @@ export function useFont() {
 
 type TProps = TextProps & { size?: keyof typeof TYPE; weight?: '400' | '600' | '700' | '800'; color?: string; center?: boolean };
 
-export function T({ size = 'body', weight = '400', color = C.text, center, style, ...rest }: TProps) {
+/** Right-to-left mark: starts a line in Arabic reading order even when it opens with a code such as "sc". */
+const RLM = '\u200F';
+
+export function T({ size = 'body', weight = '400', color = C.text, center, style, children, ...rest }: TProps) {
   const f = useFont();
+  const { rtl } = useLang();
   const fs = f(TYPE[size]);
+  let content = children;
+  let dir: TextStyle = {};
+  if (rtl) {
+    if (typeof children === 'string' && !hasArabic(children)) {
+      // a code or pattern piece on its own, such as "3 dc, ch 2, 3 dc": keep its left-to-right order
+      dir = { writingDirection: 'ltr', textAlign: center ? 'center' : 'right' };
+    } else {
+      if (typeof children === 'string' && !children.startsWith(RLM)) content = RLM + children;
+      dir = { writingDirection: 'rtl', textAlign: center ? 'center' : 'right' };
+    }
+  }
+  // Arabic letters are taller, so lines get a little more room
+  const lh = Math.round(fs * (rtl ? 1.55 : 1.35));
   return (
     <Text
       maxFontSizeMultiplier={2}
-      style={[{ fontSize: fs, lineHeight: Math.round(fs * 1.35), fontWeight: weight, color, textAlign: center ? 'center' : undefined }, style as StyleProp<TextStyle>]}
+      style={[{ fontSize: fs, lineHeight: lh, fontWeight: weight, color, textAlign: center ? 'center' : undefined }, dir, style as StyleProp<TextStyle>]}
       {...rest}
-    />
+    >
+      {content}
+    </Text>
   );
 }
 

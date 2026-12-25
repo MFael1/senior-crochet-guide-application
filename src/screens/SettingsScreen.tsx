@@ -8,6 +8,7 @@ import { Button, Panel, T } from '../components/ui';
 import { C, RADIUS, SPACE } from '../theme';
 import { P } from '../illustrations/palette';
 import { toTerms } from '../lib/terms';
+import { useLang } from '../i18n';
 
 function Segmented<V extends string | number>({ label, value, options, onChange }: { label: string; value: V; options: { value: V; label: string }[]; onChange: (v: V) => void }) {
   return (
@@ -62,6 +63,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { settings, setSetting, reset } = useStore();
+  const { s, lang, dir } = useLang();
   const w = Math.min(width, 640) - SPACE.m * 2;
   const set = <K extends keyof Settings>(k: K) => (v: Settings[K]) => setSetting(k, v);
 
@@ -69,70 +71,85 @@ export default function SettingsScreen() {
     const doIt = () => reset();
     if (Platform.OS === 'web') {
        
-      if (typeof window !== 'undefined' && window.confirm('Start over? All patches will be removed.')) doIt();
+      if (typeof window !== 'undefined' && window.confirm(s.startOverWeb)) doIt();
       return;
     }
-    Alert.alert('Start over?', 'All your patches and saved places will be removed. Your settings stay the same.', [
-      { text: 'Keep my progress', style: 'cancel' },
-      { text: 'Start over', style: 'destructive', onPress: doIt },
+    Alert.alert(s.startOverTitle, s.startOverText, [
+      { text: s.keepProgress, style: 'cancel' },
+      { text: s.startOver, style: 'destructive', onPress: doIt },
     ]);
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + SPACE.m, paddingBottom: SPACE.xl, alignItems: 'center' }}>
+    <ScrollView style={[{ flex: 1, backgroundColor: C.bg }, dir]} contentContainerStyle={{ paddingTop: insets.top + SPACE.m, paddingBottom: SPACE.xl, alignItems: 'center' }}>
       <View style={{ width: w, gap: SPACE.m }}>
         <T size="title" weight="800" accessibilityRole="header">
-          Settings
+          {s.tabSettings}
         </T>
         <Panel style={{ gap: SPACE.l }}>
+          {/* each language is named in its own script, so it can be found whichever language is showing */}
           <Segmented
-            label="Crochet terms"
+            label={lang === 'ar' ? 'اللغة · Language' : 'Language · اللغة'}
+            value={lang}
+            options={[
+              { value: 'en', label: 'English' },
+              { value: 'ar', label: 'العربية' },
+            ]}
+            onChange={(v) => setSetting('language', v)}
+          />
+          <Segmented
+            label={s.crochetTerms}
             value={settings.terms}
             options={[
-              { value: 'US', label: 'US terms' },
-              { value: 'UK', label: 'UK terms' },
+              { value: 'US', label: s.usTerms },
+              { value: 'UK', label: s.ukTerms },
             ]}
             onChange={set('terms')}
           />
           <T size="small" color={C.textSoft}>
-            {`Example: ${toTerms('single crochet (sc)', settings.terms)}`}
+            {lang === 'ar' ? s.termsExample(toTerms('sc', settings.terms)) : s.termsExample(toTerms('single crochet (sc)', settings.terms))}
           </T>
+          {s.termsNote ? (
+            <T size="small" color={C.textSoft}>
+              {s.termsNote}
+            </T>
+          ) : null}
           <Segmented
-            label="Text size"
+            label={s.textSize}
             value={settings.textScale}
             options={[
-              { value: 1, label: 'Normal' },
-              { value: 1.15, label: 'Large' },
-              { value: 1.3, label: 'Larger' },
+              { value: 1, label: s.sizeNormal },
+              { value: 1.15, label: s.sizeLarge },
+              { value: 1.3, label: s.sizeLarger },
             ]}
             onChange={set('textScale')}
           />
           <T size="small" color={C.textSoft}>
-            Your phone’s own text size is used too.
+            {s.phoneTextSize}
           </T>
         </Panel>
         <Panel style={{ gap: SPACE.s }}>
-          <Toggle label="Left-handed mode" help="Mirror the drawings so the hook is in your left hand." value={settings.leftHanded} onChange={set('leftHanded')} />
+          <Toggle label={s.leftHanded} help={s.leftHandedHelp} value={settings.leftHanded} onChange={set('leftHanded')} />
           <View style={{ flexDirection: 'row', gap: SPACE.m, alignItems: 'center' }}>
             <View style={{ width: 120 }}>
-              <Art id="sc-4" number={4} size={120} label={settings.leftHanded ? 'Preview: mirrored drawing for left hands' : 'Preview: drawing for right hands'} />
+              <Art id="sc-4" number={4} size={120} label={settings.leftHanded ? s.previewLeft : s.previewRight} />
             </View>
             <T size="small" color={C.textSoft} style={{ flex: 1 }}>
-              {settings.leftHanded ? 'Drawings are mirrored. Step numbers stay the same.' : 'Drawings show the hook in the right hand.'}
+              {settings.leftHanded ? s.mirroredNote : s.rightNote}
             </T>
           </View>
         </Panel>
         <Panel style={{ gap: SPACE.s }}>
-          <Toggle label="Sound" help="A soft chime when you finish. Off by default." value={settings.sound} onChange={set('sound')} />
+          <Toggle label={s.sound} help={s.soundHelp} value={settings.sound} onChange={set('sound')} />
           <View style={styles.divider} />
-          <Toggle label="Vibration" help="A light buzz when you finish a step or game." value={settings.vibration} onChange={set('vibration')} />
+          <Toggle label={s.vibration} help={s.vibrationHelp} value={settings.vibration} onChange={set('vibration')} />
         </Panel>
         <Panel style={{ gap: SPACE.m }}>
-          <T weight="700">About</T>
+          <T weight="700">{s.about}</T>
           <T size="small" color={C.textSoft}>
-            Crochet Guide works fully offline. Your progress is saved only on this device. No sign-up, no ads and no tracking.
+            {s.aboutText}
           </T>
-          <Button label="Start over" kind="secondary" onPress={confirmReset} />
+          <Button label={s.startOver} kind="secondary" onPress={confirmReset} />
         </Panel>
       </View>
     </ScrollView>

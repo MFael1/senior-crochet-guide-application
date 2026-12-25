@@ -1,5 +1,7 @@
 import { Terms } from './terms';
 
+export type Lang = 'en' | 'ar';
+
 export type Section = 'intro' | 'steps' | 'try' | 'game' | 'reward';
 
 export type Settings = {
@@ -9,6 +11,8 @@ export type Settings = {
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
   vibration: boolean;
+  /** App language. Not set = follow the phone's language. */
+  language?: Lang;
 };
 
 export const DEFAULT_SETTINGS: Settings = { terms: 'US', leftHanded: false, textScale: 1, sound: false, vibration: true };
@@ -70,6 +74,7 @@ export function parseSettings(raw: string | null): Settings {
       textScale: v.textScale === 1.15 || v.textScale === 1.3 ? v.textScale : 1,
       sound: !!v.sound,
       vibration: v.vibration === undefined ? true : !!v.vibration,
+      language: v.language === 'ar' || v.language === 'en' ? v.language : undefined,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

@@ -3,6 +3,10 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUIDE, GuideGroup } from '../data/guide';
+import { useLang } from '../i18n';
+import { contentFor } from '../i18n/content';
+import { normalizeArabic } from '../i18n/lang';
+import type { Lang } from '../lib/state';
 import { useStore } from '../lib/store';
 import { toTerms } from '../lib/terms';
 import { Art } from '../components/Art';
@@ -12,12 +16,17 @@ import { P } from '../illustrations/palette';
 
 const GROUPS: GuideGroup[] = ['Stitches', 'Abbreviations', 'Chart symbols'];
 
-export function searchGuide(query: string, terms: 'US' | 'UK') {
-  const q = query.trim().toLowerCase();
-  if (!q) return GUIDE;
-  return GUIDE.filter((e) => {
-    const hay = [e.title, e.abbr ?? '', e.text, toTerms(e.title, 'UK'), toTerms(e.abbr ?? '', 'UK'), toTerms(e.title, terms)].join(' ').toLowerCase();
-    return hay.includes(q);
+/** Finds entries by name, code or description. In Arabic, the English names and codes also match. */
+export function searchGuide(query: string, terms: 'US' | 'UK', lang: Lang = 'en') {
+  const entries = contentFor(lang).guide;
+  const q = normalizeArabic(query.trim().toLowerCase());
+  if (!q) return entries;
+  return entries.filter((e, i) => {
+    const english = GUIDE[i];
+    const hay = [e.title, e.abbr ?? '', e.text, english.title, english.abbr ?? '', toTerms(english.title, 'UK'), toTerms(english.abbr ?? '', 'UK'), toTerms(english.title, terms)]
+      .join(' ')
+      .toLowerCase();
+    return normalizeArabic(hay).includes(q);
   });
 }
 
@@ -27,26 +36,27 @@ export default function GuideScreen() {
   const { width } = useWindowDimensions();
   const { settings } = useStore();
   const f = useFont();
+  const { s, lang, rtl, dir } = useLang();
   const [q, setQ] = useState('');
-  const results = useMemo(() => searchGuide(q, settings.terms), [q, settings.terms]);
+  const results = useMemo(() => searchGuide(q, settings.terms, lang), [q, settings.terms, lang]);
   const w = Math.min(width, 720) - SPACE.m * 2;
   const thumb = width > 600 ? 96 : 76;
   const tt = (s: string, keep?: boolean) => (keep ? s : toTerms(s, settings.terms));
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
+    <View style={[{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }, dir]}>
       <View style={{ paddingHorizontal: SPACE.m, paddingTop: SPACE.m, gap: SPACE.s, alignItems: 'center' }}>
         <View style={{ width: w, gap: SPACE.s }}>
           <T size="title" weight="800" accessibilityRole="header">
-            Stitch Guide
+            {s.tabGuide}
           </T>
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Search stitches, codes and symbols"
+            placeholder={s.searchPlaceholder}
             placeholderTextColor="#6B7385"
-            accessibilityLabel="Search the stitch guide"
-            style={[styles.search, { fontSize: f(18) }]}
+            accessibilityLabel={s.searchA11y}
+            style={[styles.search, { fontSize: f(18), textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }]}
             returnKeyType="search"
             autoCorrect={false}
             autoCapitalize="none"
@@ -57,7 +67,7 @@ export default function GuideScreen() {
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: SPACE.xl }} keyboardShouldPersistTaps="handled">
         <View style={{ width: w, gap: SPACE.m, paddingTop: SPACE.s }}>
           {results.length === 0 ? (
-            <T color={C.textSoft}>{`Nothing found for "${q}". Try "chain" or "dc".`}</T>
+            <T color={C.textSoft}>{s.nothingFound(q)}</T>
           ) : (
             GROUPS.map((g) => {
               const list = results.filter((e) => e.group === g);
@@ -65,7 +75,7 @@ export default function GuideScreen() {
               return (
                 <View key={g} style={{ gap: SPACE.s }}>
                   <T size="heading" weight="800" accessibilityRole="header">
-                    {g}
+                    {s.groups[g]}
                   </T>
                   {list.map((e) => (
                     <Pressable

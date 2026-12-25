@@ -9,6 +9,7 @@ import { C, RADIUS, SPACE } from '../theme';
 import { Art } from '../components/Art';
 import { Button, T } from '../components/ui';
 import { Hint, Praise, shuffle } from './shared';
+import { useLang } from '../i18n';
 
 type Props = { game: Extract<Game, { type: 'match' }>; seed: string; keep?: boolean; onDone: () => void };
 
@@ -16,6 +17,7 @@ type Props = { game: Extract<Game, { type: 'match' }>; seed: string; keep?: bool
 export function MatchGame({ game, seed, keep, onDone }: Props) {
   const { settings } = useStore();
   const tt = useTermText();
+  const { s } = useLang();
   const { width } = useWindowDimensions();
   const [sel, setSel] = useState<number | null>(null);
   const [matched, setMatched] = useState<number[]>([]);
@@ -27,7 +29,7 @@ export function MatchGame({ game, seed, keep, onDone }: Props) {
 
   const pickRight = (i: number) => {
     if (sel === null) {
-      setHint('First tap an item on the left.');
+      setHint(s.firstTapLeft);
       return;
     }
     if (matched.includes(i)) return;
@@ -38,7 +40,7 @@ export function MatchGame({ game, seed, keep, onDone }: Props) {
       tapGood(settings);
     } else {
       tapHint(settings);
-      setHint('Not a match. Look again and try another.');
+      setHint(s.notAMatch);
     }
   };
 
@@ -46,7 +48,7 @@ export function MatchGame({ game, seed, keep, onDone }: Props) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${side}: ${label}${ok ? ', matched' : on ? ', selected' : ''}`}
+      accessibilityLabel={`${side}: ${label}${ok ? s.matched : on ? s.selected : ''}`}
       accessibilityState={{ selected: on, disabled: ok }}
       style={({ pressed }) => [
         styles.item,
@@ -71,7 +73,7 @@ export function MatchGame({ game, seed, keep, onDone }: Props) {
           {game.pairs.map((p, i) => (
             <Item
               key={i}
-              side="Left"
+              side={s.sideLeft}
               label={tt(p.left, keep)}
               art={p.leftArt}
               on={sel === i}
@@ -86,15 +88,15 @@ export function MatchGame({ game, seed, keep, onDone }: Props) {
         </View>
         <View style={{ flex: 1, gap: SPACE.s }}>
           {right.map((i) => (
-            <Item key={i} side="Right" label={tt(game.pairs[i].right, keep)} art={game.pairs[i].rightArt} on={false} ok={matched.includes(i)} onPress={() => pickRight(i)} />
+            <Item key={i} side={s.sideRight} label={tt(game.pairs[i].right, keep)} art={game.pairs[i].rightArt} on={false} ok={matched.includes(i)} onPress={() => pickRight(i)} />
           ))}
         </View>
       </View>
       {hint ? <Hint text={hint} /> : null}
       {done ? (
         <View style={{ gap: SPACE.m }}>
-          <Praise text="All matched. Well done!" />
-          <Button label="Finish the game" onPress={onDone} />
+          <Praise text={s.allMatched} />
+          <Button label={s.finishGame} onPress={onDone} />
         </View>
       ) : null}
     </View>

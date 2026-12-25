@@ -13,6 +13,7 @@ A calm, game-like mobile app that teaches complete beginners to crochet, one cle
 - **Growing blanket:** every finished lesson sews a patch into your own virtual blanket.
 - **Stitch Guide:** a searchable list of stitches, abbreviations and chart symbols, each with a picture.
 - **Picks up where you left off:** each lesson reopens at the last step you saw.
+- **English and Arabic (العربية):** the whole app, including every lesson and game, with a right-to-left layout in Arabic. It follows the phone's language, or choose in Settings.
 
 ## Designed for comfort
 
@@ -21,6 +22,7 @@ A calm, game-like mobile app that teaches complete beginners to crochet, one cle
 - Left-handed mode: drawings are mirrored so the hook is in the left hand (numbers stay readable)
 - "Read aloud" for every step
 - US or UK crochet terms
+- English or Arabic, with right-to-left layout
 - The screen stays on during lessons, while your hands are busy
 - Gentle vibration (can be turned off). Sound is off by default.
 - VoiceOver and TalkBack labels, and reduced motion is respected
@@ -103,6 +105,8 @@ npx eas-cli@latest build --platform ios
 - [x] All 22 lessons with pictures, try-it checks and mini-games
 - [x] Stitch Guide, left-handed mode, text sizes, read aloud
 - [x] Android APK built by GitHub Actions and published on Releases
+- [x] Arabic language with right-to-left layout
+- [ ] Arabic review by a native-speaking crocheter
 - [ ] Recorded narration in place of the phone's built-in voice
 - [ ] More projects (hat, basket, small bag)
 - [ ] App Store and Google Play listings

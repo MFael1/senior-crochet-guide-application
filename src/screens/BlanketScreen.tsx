@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LESSONS } from '../data/lessons';
 import { useStore } from '../lib/store';
 import { useTermText } from '../lib/useTerms';
+import { useLang } from '../i18n';
 import { Patch } from '../components/Patch';
 import { Button, Panel, T } from '../components/ui';
 import { C, RADIUS, SPACE } from '../theme';
@@ -16,6 +16,7 @@ export default function BlanketScreen() {
   const { width } = useWindowDimensions();
   const { progress } = useStore();
   const tt = useTermText();
+  const { s, dir, lessons: LESSONS } = useLang();
   const [picked, setPicked] = useState<string | null>(null);
   const done = LESSONS.filter((l) => progress.completed[l.id]).length;
   const contentW = Math.min(width, 720) - SPACE.m * 2;
@@ -26,17 +27,17 @@ export default function BlanketScreen() {
   const pickedLesson = LESSONS.find((l) => l.id === picked);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + SPACE.m, paddingBottom: SPACE.xl, alignItems: 'center' }}>
+    <ScrollView style={[{ flex: 1, backgroundColor: C.bg }, dir]} contentContainerStyle={{ paddingTop: insets.top + SPACE.m, paddingBottom: SPACE.xl, alignItems: 'center' }}>
       <View style={{ width: contentW, gap: SPACE.m }}>
         <T size="title" weight="800" accessibilityRole="header">
-          Your blanket
+          {s.yourBlanket}
         </T>
         <T color={C.textSoft}>
           {done === LESSONS.length
-            ? 'Every patch is in place. Your blanket is complete!'
+            ? s.blanketComplete
             : done === 0
-              ? 'Finish a lesson to sew your first patch.'
-              : `${done} of ${LESSONS.length} patches sewn. Tap a patch to see its lesson.`}
+              ? s.blanketEmpty
+              : s.blanketSome(done, LESSONS.length)}
         </T>
         <View style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: LESSONS.length, now: done }}>
           <View style={[styles.progressFill, { width: `${(done / LESSONS.length) * 100}%` }]} />
@@ -50,7 +51,7 @@ export default function BlanketScreen() {
                   key={l.id}
                   onPress={() => setPicked(l.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Patch ${l.number}, ${tt(l.title, l.keepTerms)}, ${earned ? 'sewn' : 'not yet earned'}`}
+                  accessibilityLabel={s.patchA11y(l.number, tt(l.title, l.keepTerms), earned)}
                   style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1, borderRadius: 12, borderWidth: 3, borderColor: picked === l.id ? C.coral : 'transparent' }]}
                 >
                   <Patch number={l.number} phase={l.phase} size={patch} earned={earned} />
@@ -62,10 +63,10 @@ export default function BlanketScreen() {
         {pickedLesson ? (
           <Panel style={{ gap: SPACE.s }}>
             <T size="heading" weight="800">
-              {`Lesson ${pickedLesson.number}: ${tt(pickedLesson.title, pickedLesson.keepTerms)}`}
+              {s.lessonNTitle(pickedLesson.number, tt(pickedLesson.title, pickedLesson.keepTerms))}
             </T>
-            <T color={C.textSoft}>{progress.completed[pickedLesson.id] ? 'Patch sewn. You can repeat the lesson any time.' : 'Finish this lesson to earn its patch.'}</T>
-            <Button label={progress.completed[pickedLesson.id] ? 'Repeat lesson' : 'Open lesson'} onPress={() => router.push(`/lesson/${pickedLesson.id}`)} />
+            <T color={C.textSoft}>{progress.completed[pickedLesson.id] ? s.patchSewn : s.patchToEarn}</T>
+            <Button label={progress.completed[pickedLesson.id] ? s.repeatLesson : s.openLesson} onPress={() => router.push(`/lesson/${pickedLesson.id}`)} />
           </Panel>
         ) : null}
       </View>

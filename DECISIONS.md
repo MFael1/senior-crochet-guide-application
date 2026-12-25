@@ -22,6 +22,17 @@ Choices made where the brief left room, always picking what suits a beginner age
 - **Left-handed mode** mirrors the drawing content, not the step number badge.
 - **Android app id `app.crochetguide.mobile`.** The iOS bundle id is the same, ready for a later signed build.
 
+## Arabic
+
+- **Two languages: English and Arabic.** The app follows the phone's language the first time; Settings has a Language switch, with each language named in its own script.
+- **Modern Standard Arabic** in short, plain sentences, using the usual imperative (masculine) form for instructions, as most Arabic manuals do.
+- **Stitch names** follow common pan-Arab usage: سلسلة (ch), غرزة منزلقة (sl st), غرزة مفردة (sc), نصف عمود (hdc), عمود (dc), زيادة (inc), تنقيص (dec), الحلقة السحرية (magic ring). Regional names vary, so the English code is shown beside the name where it helps.
+- **Codes and pattern lines stay in English** (sc, dc, "Rnd 1: 6 sc in magic ring (6)"), because most printed and online patterns use them. Each piece is still explained in Arabic when tapped. The US/UK switch still changes the codes.
+- **Western digits (0–9)** everywhere, to match the drawings and pattern lines.
+- **Right-to-left layout comes from the app, not the phone.** The system right-to-left switch is turned off (`expo-localization` with `supportsRTL: false`) and each screen sets its own direction. The language can then change at once without restarting, and an Arabic phone can still use the app in English. The trail starts on the right, swiping right moves forward, and the drawings are not mirrored (that is left-handed mode's job).
+- **Read aloud** asks for the phone's Arabic voice. If the phone has none, the phone decides what happens.
+- **Not checked by a native speaker.** The Arabic was written carefully but should be reviewed by a native-speaking crocheter before wide release.
+
 ## Build
 
 - **APK built by GitHub Actions without an Expo account**: `expo prebuild` and then Gradle `assembleRelease`.

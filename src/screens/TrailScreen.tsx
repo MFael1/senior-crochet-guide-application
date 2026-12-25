@@ -3,12 +3,12 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LESSONS, PHASES } from '../data/lessons';
 import { Lesson, Phase } from '../data/types';
 import { P } from '../illustrations/palette';
 import { suggestedLesson } from '../lib/state';
 import { useStore } from '../lib/store';
 import { useTermText } from '../lib/useTerms';
+import { useLang } from '../i18n';
 import { C, RADIUS, SPACE } from '../theme';
 import { T } from '../components/ui';
 import { CheckIcon } from '../components/icons';
@@ -46,6 +46,8 @@ export default function TrailScreen() {
   const { width: winW, fontScale } = useWindowDimensions();
   const { progress, settings } = useStore();
   const tt = useTermText();
+  const { s, rtl, dir, lessons: LESSONS, phases: PHASES } = useLang();
+  const chipScroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const width = Math.min(winW, MAX_W);
   const scale = Math.min(1.8, Math.max(1, settings.textScale * fontScale));
@@ -57,10 +59,14 @@ export default function TrailScreen() {
     let i = 0;
     for (const ph of PHASES) {
       out.push({ kind: 'phase', phase: ph });
-      for (const l of LESSONS.filter((x) => x.phase === ph.id)) out.push({ kind: 'lesson', lesson: l, side: i++ % 2 === 0 ? 'left' : 'right' });
+      for (const l of LESSONS.filter((x) => x.phase === ph.id)) {
+        // the first stop sits on the reading side: left in English, right in Arabic
+        const first = i++ % 2 === 0;
+        out.push({ kind: 'lesson', lesson: l, side: first !== rtl ? 'left' : 'right' });
+      }
     }
     return out;
-  }, []);
+  }, [LESSONS, PHASES, rtl]);
 
   const xOf = (it: Item) => (it.kind === 'phase' ? width / 2 : it.side === 'left' ? width * 0.24 : width * 0.76);
   const hOf = (it: Item) => (it.kind === 'phase' ? phaseH : lessonH);
@@ -82,22 +88,30 @@ export default function TrailScreen() {
   const doneCount = Object.keys(progress.completed).filter((id) => LESSONS.some((l) => l.id === id)).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
+    <View style={[{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }, dir]}>
       <View style={styles.header}>
         <T size="title" weight="800" accessibilityRole="header">
-          Crochet Guide
+          {s.appName}
         </T>
         <T size="small" color={C.textSoft}>
-          {doneCount === 0 ? 'Follow the yarn. Start anywhere you like.' : `${doneCount} of ${LESSONS.length} lessons done`}
+          {doneCount === 0 ? s.trailIntro : s.lessonsDone(doneCount, LESSONS.length)}
         </T>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel="Jump to a phase">
-          {PHASES.map((ph) => (
+        <ScrollView
+          ref={chipScroller}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ direction: 'ltr' }}
+          contentContainerStyle={rtl ? styles.chipsRtl : styles.chips}
+          onContentSizeChange={() => rtl && chipScroller.current?.scrollToEnd({ animated: false })}
+          accessibilityLabel={s.jumpToPhase}
+        >
+          {(rtl ? [...PHASES].reverse() : PHASES).map((ph) => (
             <Pressable
               key={ph.id}
               accessibilityRole="button"
-              accessibilityLabel={`Jump to phase ${ph.id}, ${ph.title}`}
+              accessibilityLabel={s.jumpToPhaseN(ph.id, ph.title)}
               onPress={() => scroller.current?.scrollTo({ y: phaseOffsets[ph.id] ?? 0, animated: true })}
-              style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [styles.chip, dir, pressed && { opacity: 0.7 }]}
             >
               <T size="label" weight="800" color={C.onPrimary}>
                 {ph.id}
@@ -121,9 +135,9 @@ export default function TrailScreen() {
               return (
                 <View key={`p${it.phase.id}`} style={{ height: h, justifyContent: 'center', alignItems: 'center' }}>
                   {seg}
-                  <View style={styles.phaseCard} accessible accessibilityRole="header" accessibilityLabel={`Phase ${it.phase.id}: ${it.phase.title}. ${it.phase.blurb}`}>
+                  <View style={styles.phaseCard} accessible accessibilityRole="header" accessibilityLabel={s.phaseA11y(it.phase.id, it.phase.title, it.phase.blurb)}>
                     <T size="label" weight="800" color={C.slate}>
-                      PHASE {it.phase.id}
+                      {s.phaseN(it.phase.id)}
                     </T>
                     <T size="heading" weight="800" center>
                       {it.phase.title}
@@ -139,7 +153,7 @@ export default function TrailScreen() {
             const done = !!progress.completed[l.id];
             const isNext = next === l.id;
             const inProgress = !done && !!progress.place[l.id];
-            const status = done ? 'Done' : isNext ? 'Start here' : inProgress ? 'In progress' : '';
+            const status = done ? s.done : isNext ? s.startHere : inProgress ? s.inProgress : '';
             const title = tt(l.title, l.keepTerms);
             const stop = 76;
             const labelLeft = it.side === 'left';
@@ -148,7 +162,7 @@ export default function TrailScreen() {
                 key={l.id}
                 onPress={() => router.push(`/lesson/${l.id}`)}
                 accessibilityRole="button"
-                accessibilityLabel={`Lesson ${l.number}: ${title}.${status ? ' ' + status + '.' : ''}`}
+                accessibilityLabel={`${s.lessonNTitle(l.number, title)}.${status ? ' ' + status + '.' : ''}`}
                 style={({ pressed }) => [{ height: h, opacity: pressed ? 0.85 : 1 }]}
               >
                 {seg}
@@ -165,13 +179,13 @@ export default function TrailScreen() {
                   style={[
                     styles.label,
                     { top: 0, bottom: 0, width: width / 2 - SPACE.l },
-                    labelLeft ? { right: SPACE.m, alignItems: 'flex-start' } : { left: SPACE.m, alignItems: 'flex-end' },
+                    labelLeft ? { right: SPACE.m, alignItems: rtl ? 'flex-end' : 'flex-start' } : { left: SPACE.m, alignItems: rtl ? 'flex-start' : 'flex-end' },
                   ]}
                 >
                   {isNext ? (
                     <View style={styles.startHere}>
                       <T size="label" weight="800">
-                        Start here
+                        {s.startHere}
                       </T>
                     </View>
                   ) : null}
@@ -179,7 +193,7 @@ export default function TrailScreen() {
                     {title}
                   </T>
                   <T size="label" color={C.textSoft} style={{ textAlign: labelLeft ? 'left' : 'right' }}>
-                    {`Lesson ${l.number}${l.abbr ? ' · ' + tt(l.abbr, l.keepTerms) : ''}${done ? ' · Done' : inProgress ? ' · In progress' : ''}`}
+                    {`${s.lessonN(l.number)}${l.abbr ? ' · ' + tt(l.abbr, l.keepTerms) : ''}${done ? ' · ' + s.done : inProgress ? ' · ' + s.inProgress : ''}`}
                   </T>
                 </View>
               </Pressable>
@@ -191,7 +205,7 @@ export default function TrailScreen() {
               <Path d="M22 40 Q50 25 78 40 M18 58 Q50 45 82 60 M30 78 Q50 68 72 80" stroke={P.navy} strokeWidth={4} fill="none" opacity={0.5} />
             </Svg>
             <T size="small" color={C.textSoft} center>
-              The end of the trail. Keep making!
+              {s.trailEnd}
             </T>
           </View>
         </View>
@@ -203,6 +217,7 @@ export default function TrailScreen() {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: SPACE.m, paddingTop: SPACE.s, paddingBottom: SPACE.s, borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: C.bg },
   chips: { gap: SPACE.s, paddingTop: SPACE.s, paddingRight: SPACE.m },
+  chipsRtl: { gap: SPACE.s, paddingTop: SPACE.s, paddingLeft: SPACE.m },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: C.slate, borderRadius: 999, paddingHorizontal: 16, minHeight: 48 },
   phaseCard: {
     backgroundColor: C.surface,

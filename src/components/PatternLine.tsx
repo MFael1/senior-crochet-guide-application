@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { decodeLine } from '../lib/decode';
 import { useTermText } from '../lib/useTerms';
+import { ltr, useLang } from '../i18n';
 import { P } from '../illustrations/palette';
 import { C, RADIUS, SPACE } from '../theme';
 import { Art } from './Art';
@@ -10,19 +11,20 @@ import { T } from './ui';
 /** A written pattern line, split into tappable pieces. Tapping a piece shows what it means and a picture. */
 export function PatternLine({ line, keep }: { line: string; keep?: boolean }) {
   const tt = useTermText();
-  const pieces = decodeLine(line);
+  const { s, lang, rtl } = useLang();
+  const pieces = decodeLine(line, lang);
   const [open, setOpen] = useState<number | null>(null);
   const picked = open !== null ? pieces[open] : null;
   return (
     <View style={styles.wrap}>
-      <View style={styles.line} accessibilityLabel={`Pattern: ${tt(line, keep)}. Tap a part to hear what it means.`}>
+      <View style={[styles.line, { direction: 'ltr' }]} accessibilityLabel={s.patternA11y(tt(line, keep))}>
         {pieces.map((p, i) =>
           p.meaning ? (
             <Pressable
               key={i}
               onPress={() => setOpen(open === i ? null : i)}
               accessibilityRole="button"
-              accessibilityLabel={`${tt(p.text, keep)}: ${tt(p.meaning, keep)}`}
+              accessibilityLabel={s.partMeans(tt(p.text, keep), tt(p.meaning, keep))}
               style={[styles.chip, open === i && styles.chipOn]}
             >
               <T weight="800" color={open === i ? P.cream : C.text}>
@@ -44,13 +46,13 @@ export function PatternLine({ line, keep }: { line: string; keep?: boolean }) {
             </View>
           ) : null}
           <T style={{ flex: 1 }}>
-            <T weight="800">{tt(picked.text, keep)}</T>
-            {` means ${tt(picked.meaning ?? '', keep)}.`}
+            <T weight="800">{rtl ? ltr(tt(picked.text, keep)) : tt(picked.text, keep)}</T>
+            {`${s.means}${tt(picked.meaning ?? '', keep)}.`}
           </T>
         </View>
       ) : (
         <T size="label" color={C.textSoft}>
-          Tap any part to see what it means.
+          {s.tapAnyPart}
         </T>
       )}
     </View>

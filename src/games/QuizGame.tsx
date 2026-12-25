@@ -8,7 +8,8 @@ import { P } from '../illustrations/palette';
 import { C, RADIUS, SPACE } from '../theme';
 import { Art } from '../components/Art';
 import { Button, T } from '../components/ui';
-import { Hint, PRAISE, Praise } from './shared';
+import { Hint, Praise } from './shared';
+import { useLang } from '../i18n';
 
 type Props = { game: Extract<Game, { type: 'quiz' }>; keep?: boolean; onDone: () => void };
 
@@ -16,6 +17,7 @@ type Props = { game: Extract<Game, { type: 'quiz' }>; keep?: boolean; onDone: ()
 export function QuizGame({ game, keep, onDone }: Props) {
   const { settings } = useStore();
   const tt = useTermText();
+  const { s } = useLang();
   const { width } = useWindowDimensions();
   const [round, setRound] = useState(0);
   const [tried, setTried] = useState<number[]>([]);
@@ -36,7 +38,7 @@ export function QuizGame({ game, keep, onDone }: Props) {
       tapGood(settings);
     } else {
       setTried([...tried, i]);
-      setHint(tt(o.hint ?? 'Not quite. Have another look and try again.', keep));
+      setHint(tt(o.hint ?? s.quizDefaultHint, keep));
       tapHint(settings);
     }
   };
@@ -56,25 +58,25 @@ export function QuizGame({ game, keep, onDone }: Props) {
         {game.title}
       </T>
       <T size="label" color={C.textSoft}>
-        {`Question ${round + 1} of ${game.rounds.length}`}
+        {s.questionN(round + 1, game.rounds.length)}
       </T>
       <T weight="700">{tt(r.prompt, keep)}</T>
       {r.art ? (
         <View style={{ width: Math.min(maxW, 360), alignSelf: 'center' }}>
-          <Art id={r.art} label="Question picture" />
+          <Art id={r.art} label={s.questionPicture} />
         </View>
       ) : null}
       <View style={{ flexDirection: pictureOptions ? 'row' : 'column', flexWrap: 'wrap', gap: SPACE.s, justifyContent: 'center' }}>
         {r.options.map((o, i) => {
           const wasTried = tried.includes(i);
           const isRight = right && o.correct;
-          const label = tt(o.label ?? `Option ${i + 1}`, keep);
+          const label = tt(o.label ?? s.optionN(i + 1), keep);
           return (
             <Pressable
               key={i}
               onPress={() => choose(i)}
               accessibilityRole="button"
-              accessibilityLabel={`${label}${isRight ? ', correct' : wasTried ? ', not this one' : ''}`}
+              accessibilityLabel={`${label}${isRight ? s.correct : wasTried ? s.notThisOne : ''}`}
               style={({ pressed }) => [
                 styles.opt,
                 { width: optW, opacity: pressed ? 0.85 : wasTried ? 0.55 : 1, borderColor: isRight ? C.success : P.navy, backgroundColor: isRight ? C.successBg : C.surface },
@@ -91,8 +93,8 @@ export function QuizGame({ game, keep, onDone }: Props) {
       {hint ? <Hint text={hint} /> : null}
       {right ? (
         <View style={{ gap: SPACE.m }}>
-          <Praise text={PRAISE[round % PRAISE.length]} />
-          <Button label={round < game.rounds.length - 1 ? 'Next question' : 'Finish the game'} onPress={next} />
+          <Praise text={s.praise[round % s.praise.length]} />
+          <Button label={round < game.rounds.length - 1 ? s.nextQuestion : s.finishGame} onPress={next} />
         </View>
       ) : null}
     </View>

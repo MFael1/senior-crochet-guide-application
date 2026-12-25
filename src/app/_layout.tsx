@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../lib/store';
+import { DirView } from '../i18n';
 import { C } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -22,7 +23,9 @@ export default function RootLayout() {
       <StoreProvider>
         <Gate>
           <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
+          <DirView>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
+          </DirView>
         </Gate>
       </StoreProvider>
     </SafeAreaProvider>
