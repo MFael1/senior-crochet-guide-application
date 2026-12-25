@@ -27,6 +27,6 @@ for (const [id, render] of Object.entries(ILLUSTRATIONS)) {
 fs.writeFileSync(
   path.join(out, 'sheet.html'),
   `<!doctype html><html><head><style>body{margin:0;padding:16px;background:#f3efe6;font-family:sans-serif;display:flex;flex-wrap:wrap;gap:16px;width:${process.env.SHEET_W || 1700}px}
-figure{margin:0;width:${process.env.CELL || 400}px}.c svg{width:100%;height:auto;display:block}figcaption{font-size:14px;color:#1e2b45;padding:4px 2px;height:38px;overflow:hidden}</style></head><body>${cells.join('')}</body></html>`,
+figure{margin:0;width:${process.env.CELL || 400}px}.c svg{width:100% !important;height:auto !important;display:block}figcaption{font-size:14px;color:#1e2b45;padding:4px 2px;height:38px;overflow:hidden}</style></head><body>${cells.join('')}</body></html>`,
 );
 console.log(`rendered ${cells.length} illustrations to ${out}`);
